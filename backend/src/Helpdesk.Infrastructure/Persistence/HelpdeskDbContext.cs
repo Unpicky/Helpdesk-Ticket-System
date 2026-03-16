@@ -10,6 +10,7 @@ public sealed class HelpdeskDbContext(DbContextOptions<HelpdeskDbContext> option
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
+    public DbSet<SlaSetting> SlaSettings => Set<SlaSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

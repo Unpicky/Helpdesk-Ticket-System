@@ -1,23 +1,43 @@
 # AI-Assisted Helpdesk Ticket System
 
-## Project Goal
+A full-stack internal helpdesk platform with role-based workflows, SLA tracking, file attachments, and optional AI assistance.
 
-This project implements a web-based Helpdesk Ticket System for internal company support.
+## Overview
 
-Employees can create support tickets, and support agents can process them. The system includes ticket lifecycle management, roles, SLA tracking, and optional AI assistance.
+This project provides a company-style support system where:
 
-The goal is to build a clean, enterprise-style architecture suitable for a professional software project.
+- Requesters create and track tickets
+- Agents process and resolve tickets
+- Admins manage users, categories, and SLA settings
+- AI features can assist with classification and drafting (optional)
 
-## Important for AI Agents (Codex)
+If the AI service is down, core ticket workflows continue to work.
 
-You are helping implement this system under human supervision. Follow these rules strictly:
+## Architecture
 
-- Do **not** generate the entire project at once.
-- Work step-by-step.
-- Wait for confirmation before moving to the next module.
-- Prefer clean architecture and maintainable code.
-- Ask when requirements are unclear.
-- Development should proceed in incremental milestones.
+```text
+React + TypeScript (Frontend)
+            |
+            v
+ASP.NET Core Web API (.NET 8)
+      |                 |
+      v                 v
+PostgreSQL         Python FastAPI AI Service
+                          |
+                          v
+                        Ollama
+```
+
+## Repository Structure
+
+```text
+.
+├── frontend/      # React + Vite app
+├── backend/       # ASP.NET Core API + EF Core + PostgreSQL
+├── ai-service/    # FastAPI service for optional AI features
+├── TESTING.md     # Manual testing checklist
+└── readme.md
+```
 
 ## Tech Stack
 
@@ -39,352 +59,210 @@ You are helping implement this system under human supervision. Follow these rule
 
 - Python
 - FastAPI
+- HTTPX
 - Ollama API
-
-### Database
-
-- PostgreSQL
-
-## Architecture Style
-
-Clean Architecture / Layered
-
-## System Architecture
-
-```text
-React Frontend
-      │
-      ▼
-ASP.NET Core Web API
-      │
-      ├── PostgreSQL
-      │
-      └── AI Service (Python FastAPI)
-              │
-              └── Ollama
-```
-
-AI must be optional. If the AI service is unavailable, the system must continue working.
 
 ## Core Features
 
-### Authentication
+### Authentication and Roles
 
-- JWT login
-- User registration
-- Role-based access
-
-Roles:
-
-- Requester
-- Agent
-- Admin
+- JWT-based login and registration
+- Role-based authorization
+- Roles: `Requester`, `Agent`, `Admin`
 
 ### Ticket Management
 
-- Create ticket
-- Edit ticket
-- Assign ticket
-- Change status
-- Add comments
-- Upload attachments
+- Create, view, update, and delete tickets
+- Assignment to agents
+- Status workflow (`New`, `InProgress`, `Resolved`, `Closed`)
+- Category and priority support
 
-Ticket statuses:
+### Collaboration
 
-- New
-- InProgress
-- Resolved
-- Closed
+- Threaded comments per ticket
+- File attachments (upload, list, download, delete)
 
-### Ticket Fields
+### SLA
 
-Each ticket must contain:
-
-- Title
-- Description
-- Category
-- Priority
-- Status
-- CreatedAt
-- UpdatedAt
-- RequesterId
-- AssignedAgentId
-
-### Ticket Categories
-
-Example categories:
-
-- IT Support
-- Software
-- Hardware
-- Access Request
-- Other
-
-### Priority Levels
-
-- Low
-- Medium
-- High
-- Critical
-
-### SLA Tracking
-
-Each ticket can have SLA parameters:
-
-- First response time
-- Resolution deadline
-
-System must track:
-
-- Overdue tickets
-- Response times
-
-### Ticket Conversation Thread
-
-Each ticket supports comments.
-
-Comment fields:
-
-- Author
-- Message
-- Timestamp
-- Optional attachment
-
-### File Attachments
-
-Tickets can include attachments.
-
-Allowed examples:
-
-- Images
-- PDF
-- Logs
-
-Storage can initially be local filesystem.
+- SLA settings by priority
+- Due-date tracking
+- Overdue filtering
 
 ### Admin Panel
 
-Admin must be able to:
+- User role management
+- Category management
+- SLA settings management
+- Global ticket queue view
 
-- Manage users
-- Manage categories
-- View all tickets
-- Adjust SLA settings
+### Optional AI Assistant
 
-## AI Features (Optional)
+- Ticket classification (`category`, `priority`, `tags`, `confidence`)
+- Draft reply generation
+- Thread summarization
 
-AI is **not** core functionality. It acts as a helper.
+## Quick Start
 
-### AI Capabilities
+### 1. Start PostgreSQL
 
-1. Ticket Classification
-
-Input:
-
-- ticket title
-- ticket description
-
-Output:
-
-- category
-- priority
-- tags
-- confidence score
-
-2. Draft Reply
-
-Input:
-
-- ticket text
-- conversation thread
-
-Output:
-
-- suggested reply draft
-
-Agent must approve before sending.
-
-3. Thread Summary
-
-Input:
-
-- full ticket conversation
-
-Output:
-
-- short summary
-
-Useful for long tickets.
-
-## AI Service (Python)
-
-Use FastAPI.
-
-Endpoints:
-
-- `POST /classify`
-- `POST /draft-reply`
-- `POST /summarize`
-
-The AI service communicates with Ollama.
-
-Example models:
-
-- mistral
-- llama3
-- phi
-
-## Backend Modules
-
-ASP.NET project structure should be organized.
-
-Example:
-
-```text
-backend/
-├── Controllers
-├── Services
-├── Repositories
-├── Models
-├── DTOs
-├── Middleware
-├── Auth
-└── AIIntegration
+```bash
+cd backend
+docker compose up -d
 ```
 
-Important controllers:
+### 2. Run Backend API
 
-- AuthController
-- TicketsController
-- CommentsController
-- UsersController
-- AdminController
-- AIController
+```bash
+cd backend/src/Helpdesk.Api
+dotnet restore
+dotnet ef database update --project ../Helpdesk.Infrastructure --startup-project .
+dotnet run
+```
 
-## Database Schema (Initial)
+Backend URLs (default):
 
-Tables:
+- `https://localhost:7204/swagger`
+- `http://localhost:5204/health`
 
-- Users
-- Tickets
-- Comments
-- Attachments
-- Categories
+### 3. Run Frontend
 
-### Users table
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-- Id
-- Email
-- PasswordHash
-- Role
-- CreatedAt
+Frontend URL (default):
 
-### Tickets table
+- `http://localhost:5173`
 
-- Id
-- Title
-- Description
-- CategoryId
-- Priority
-- Status
-- RequesterId
-- AssignedAgentId
-- CreatedAt
-- UpdatedAt
+### 4. Run AI Service (optional)
 
-### Comments table
+```bash
+cd ai-service
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
 
-- Id
-- TicketId
-- AuthorId
-- Message
-- CreatedAt
+AI service URL:
 
-### Attachments table
+- `http://localhost:8000/health`
 
-- Id
-- TicketId
-- FilePath
-- UploadedAt
+## Default Admin Account
 
-## Frontend Pages
+When admin seeding is enabled (default dev config):
 
-React app should contain:
+- Email: `admin@helpdesk.local`
+- Password: `Admin123!`
 
-- Login page
-- Ticket dashboard
-- Ticket details page
-- Create ticket page
-- Admin panel
+Change this for non-local environments.
 
-### Ticket Dashboard
+## Environment Variables
 
-Shows:
+### Backend (`backend/.env.example`)
 
-- My Tickets
-- Assigned Tickets
-- Overdue Tickets
-- Filters
+Key settings include:
 
-## Development Roadmap
+- `ConnectionStrings__PostgreSql`
+- `Jwt__Issuer`, `Jwt__Audience`, `Jwt__SigningKey`
+- `SeedAdmin__Enabled`, `SeedAdmin__Email`, `SeedAdmin__Password`
+- `AiService__Enabled`, `AiService__BaseUrl`, `AiService__TimeoutSeconds`
+- `Cors__AllowedOrigins__0`
 
-Codex must follow this development order.
+### Frontend (`frontend/.env.example`)
 
-1. Create backend skeleton.
-   - ASP.NET project
-   - basic folders
-   - PostgreSQL connection
-   - EF migrations
-2. Implement authentication.
-   - JWT
-   - user login
-   - role middleware
-3. Ticket CRUD API.
-4. Comments system.
-5. Attachments.
-6. Admin features.
-7. React frontend.
-8. AI service.
-9. AI integration.
+- `VITE_API_BASE_URL` (default: `http://localhost:5204`)
 
-## Coding Guidelines
+### AI Service (`ai-service/.env.example`)
 
-Follow these rules:
+- `AI_ENABLED`
+- `OLLAMA_BASE_URL`
+- `OLLAMA_MODEL`
+- `REQUEST_TIMEOUT_SECONDS`
+- `MAX_CONTEXT_MESSAGES`
 
-- Clean code
-- Small controllers
-- Use services for logic
-- Use DTOs
-- Validate input
-- Use async methods
-- Log important events
+## API Summary
+
+### Auth
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+
+### Users
+
+- `GET /api/users/me`
+- `GET /api/users` (Admin)
+
+### Tickets
+
+- `GET /api/tickets`
+- `GET /api/tickets/categories`
+- `GET /api/tickets/{ticketId}`
+- `POST /api/tickets`
+- `PUT /api/tickets/{ticketId}`
+- `PUT /api/tickets/{ticketId}/assign`
+- `PUT /api/tickets/{ticketId}/status`
+- `DELETE /api/tickets/{ticketId}`
+
+### Comments
+
+- `GET /api/tickets/{ticketId}/comments`
+- `POST /api/tickets/{ticketId}/comments`
+
+### Attachments
+
+- `GET /api/tickets/{ticketId}/attachments`
+- `POST /api/tickets/{ticketId}/attachments`
+- `GET /api/tickets/{ticketId}/attachments/{attachmentId}`
+- `DELETE /api/tickets/{ticketId}/attachments/{attachmentId}`
+
+### Admin
+
+- `GET /api/admin/users`
+- `PUT /api/admin/users/{userId}/role`
+- `GET /api/admin/categories`
+- `POST /api/admin/categories`
+- `PUT /api/admin/categories/{categoryId}`
+- `DELETE /api/admin/categories/{categoryId}`
+- `GET /api/admin/tickets`
+- `GET /api/admin/sla-settings`
+- `PUT /api/admin/sla-settings/{priority}`
+
+### AI
+
+- `POST /api/ai/classify`
+- `POST /api/ai/tickets/{ticketId}/draft-reply`
+- `POST /api/ai/tickets/{ticketId}/summarize`
 
 ## Testing
 
-Basic tests should include:
+### Backend integration tests
 
-- authentication
-- ticket creation
-- ticket assignment
-- comment posting
+```bash
+cd backend/tests/Helpdesk.Api.IntegrationTests
+dotnet test
+```
 
-## Important
+Expected baseline: `total: 5, failed: 0, succeeded: 5`
 
-AI features must never break the main system.
+### Manual smoke test
 
-If AI service fails:
+See [TESTING.md](./TESTING.md) for a short checklist.
 
-- system must continue normally
-- AI simply returns unavailable
+## Troubleshooting
 
-## Project Goal Summary
+- If `dotnet test` reports a lock on `Helpdesk.Api.exe`, stop any running API process and retry.
+- If browser preflight/CORS issues appear after config changes, restart API and hard refresh (`Ctrl+F5`).
+- If frontend install fails with `ERESOLVE` peer dependency conflict, use a temporary workaround:
 
-The system should simulate a real internal helpdesk platform used by companies.
+```bash
+npm install --legacy-peer-deps
+```
 
-Key goals:
+## Notes
 
-- clear architecture
-- clean backend
-- role system
-- ticket workflow
-- optional AI support
+- AI is optional by design.
+- Production hardening should include secure secrets management, stricter CORS, and replacing default seeded admin credentials.

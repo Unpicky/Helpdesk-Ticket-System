@@ -5,6 +5,9 @@ namespace Helpdesk.Application.Abstractions.Tickets;
 
 public interface ITicketService
 {
+    Task<IReadOnlyCollection<TicketCategoryResponse>> GetCategoriesAsync(
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyCollection<TicketSummaryResponse>> GetListAsync(
         Guid actorId,
         UserRole actorRole,

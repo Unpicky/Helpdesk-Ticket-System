@@ -9,6 +9,16 @@ namespace Helpdesk.Infrastructure.Tickets;
 
 internal sealed class TicketService(HelpdeskDbContext dbContext) : ITicketService
 {
+    public async Task<IReadOnlyCollection<TicketCategoryResponse>> GetCategoriesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Categories
+            .AsNoTracking()
+            .OrderBy(x => x.Name)
+            .Select(x => new TicketCategoryResponse(x.Id, x.Name))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyCollection<TicketSummaryResponse>> GetListAsync(
         Guid actorId,
         UserRole actorRole,
@@ -116,6 +126,15 @@ internal sealed class TicketService(HelpdeskDbContext dbContext) : ITicketServic
         }
 
         var now = DateTimeOffset.UtcNow;
+        var sla = await dbContext.SlaSettings
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Priority == request.Priority, cancellationToken);
+
+        var firstResponseDueAt = request.FirstResponseDueAt
+            ?? (sla is null ? null : now.AddMinutes(sla.FirstResponseTargetMinutes));
+
+        var resolutionDueAt = request.ResolutionDueAt
+            ?? (sla is null ? null : now.AddMinutes(sla.ResolutionTargetMinutes));
 
         var ticket = new Ticket
         {
@@ -127,8 +146,8 @@ internal sealed class TicketService(HelpdeskDbContext dbContext) : ITicketServic
             RequesterId = requesterId,
             CreatedAt = now,
             UpdatedAt = now,
-            FirstResponseDueAt = request.FirstResponseDueAt,
-            ResolutionDueAt = request.ResolutionDueAt
+            FirstResponseDueAt = firstResponseDueAt,
+            ResolutionDueAt = resolutionDueAt
         };
 
         dbContext.Tickets.Add(ticket);

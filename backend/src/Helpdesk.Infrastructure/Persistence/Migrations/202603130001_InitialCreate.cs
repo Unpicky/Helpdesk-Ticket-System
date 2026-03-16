@@ -133,6 +133,7 @@ public partial class InitialCreate : Migration
         migrationBuilder.InsertData(
             table: "categories",
             columns: new[] { "Id", "CreatedAt", "Name" },
+            columnTypes: new[] { "uuid", "timestamp with time zone", "character varying(100)" },
             values: new object[,]
             {
                 { new Guid("16fd2706-8baf-433b-82eb-8c7fada847da"), new DateTimeOffset(new DateTime(2026, 3, 13, 0, 0, 0, DateTimeKind.Utc)), "IT Support" },

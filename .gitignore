@@ -1,8 +1,49 @@
+# Build artifacts (.NET)
 **/bin/
 **/obj/
-.vscode/
-.idea/
 *.user
 *.suo
+TestResults/
+
+# IDE/editor
+.vscode/
+.idea/
+*.iml
+
+# OS and local files
+.DS_Store
+Thumbs.db
+Desktop.ini
 *.db
 *.log
+*.sqlite
+*.sqlite3
+
+# Environment files and local secrets
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+!**/.env.template
+backend/src/Helpdesk.Api/appsettings.Local.json
+backend/src/Helpdesk.Api/appsettings.*.local.json
+
+# Frontend (Vite/Node)
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Python service
+ai-service/.venv/
+ai-service/venv/
+ai-service/__pycache__/
+ai-service/app/__pycache__/
+ai-service/.pytest_cache/
+ai-service/.mypy_cache/
+ai-service/.ruff_cache/
+
+# Backend runtime files
+backend/src/Helpdesk.Api/storage/

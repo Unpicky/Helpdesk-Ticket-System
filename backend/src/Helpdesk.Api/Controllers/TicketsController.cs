@@ -12,6 +12,13 @@ namespace Helpdesk.Api.Controllers;
 [Authorize]
 public sealed class TicketsController(ITicketService ticketService) : ControllerBase
 {
+    [HttpGet("categories")]
+    public async Task<IActionResult> GetCategories(CancellationToken cancellationToken)
+    {
+        var categories = await ticketService.GetCategoriesAsync(cancellationToken);
+        return Ok(categories);
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetList(
         [FromQuery] TicketStatus? status,
